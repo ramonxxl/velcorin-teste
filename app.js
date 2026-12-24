@@ -22,16 +22,20 @@ acoes.voltar = () => { gravarJa(); const p = tela === 'conferir' && rel?.status 
 
 /* ---------- entrada ---------- */
 function entrada() {
-  rel = null; const novo = !Dados.temConta;
+  rel = null;
+  if (window.claude?.use && !Dados.temConta && (!Dados.db || Dados.sincErro)) return mostrar('entrar', '<h1>Manutenção Velcorin</h1>', '<div class="cx"><b>Não consegui carregar a sua conta</b><p class="fraco">Ela continua guardada. Confira a internet e tente de novo.</p><button class="b v" style="margin:0" data-a="recarregar">Tentar de novo</button></div>');
+  const novo = !Dados.temConta && Dados.modo !== 'local'; // no site de teste não há tela de criar conta: o primeiro acesso cria sozinho
   mostrar('entrar', '<h1>Manutenção Velcorin</h1>', `<div class="capa"><span class="placa"><img src="${IMGS.hss.src}" alt="HSS Automation"></span><h1>${novo ? 'Crie a conta do administrador' : 'Entre com seu login'}</h1><p>${novo ? 'Esta primeira conta cadastra os outros técnicos.' : 'Cada técnico usa o próprio login e a própria assinatura.'}</p>${CENA}</div>
   <form data-f="${novo ? 'primeiro' : 'entrar'}">${novo ? '<label>Nome completo<input id="nome" required autocomplete="name"></label>' : ''}<label>Login<input id="login" required autocapitalize="none" autocorrect="off" autocomplete="username"></label><label>Senha${novo ? ' (mínimo 6 caracteres)' : ''}<input id="senha" type="password" required ${novo ? 'minlength="6"' : ''} autocomplete="${novo ? 'new' : 'current'}-password"></label><button class="b v">${novo ? 'Criar conta e entrar' : 'Entrar'}</button></form>${rodModo()}`);
   ligarCena(document.querySelector('.cena'));
 }
-const rodModo = () => Dados.modo === 'local' ? '<p class="fraco">Versão de teste: tudo o que você preencher fica só neste aparelho. Baixe o PDF para guardar.</p>' : Dados.modo === 'claude' ? '<p class="fraco">Versão de teste no Claude. Os dados ficam guardados nesta página.</p>' : '';
+const rodModo = () => Dados.modo === 'local' ? '<p class="fraco">Versão de teste: tudo fica guardado só neste navegador. Baixe o PDF para guardar.' + (Dados.temConta ? '' : ' No primeiro acesso, escolha qualquer login e senha; depois use os mesmos.') + (Loja.bd ? '' : ' <b>Esta aba não guarda nada: saia da navegação anônima.</b>') + '</p>' : Dados.modo === 'claude' ? '<p class="fraco">Versão de teste no Claude. Os dados ficam guardados nesta página.</p>' : '';
 const forms = {
   async primeiro(v) { await Dados.criarPrimeiro({ nome: v('nome').trim(), login: v('login'), senha: v('senha') }); perfil(); avisar('Conta criada. Agora grave a sua assinatura.'); },
-  async entrar(v) { await Dados.entrar(v('login'), v('senha')); inicio(); sincronizar(); if (!Dados.eu.ass) avisar('Falta gravar a sua assinatura, em Minha conta.'); },
+  async entrar(v) { if (Dados.modo === 'local' && !Dados.temConta) { const l = v('login').trim(); await Dados.criarPrimeiro({ nome: l[0].toUpperCase() + l.slice(1), login: l, senha: v('senha') }); perfil(); return avisar('Bem-vindo! Confira seu nome e grave a assinatura.'); }
+    await Dados.entrar(v('login'), v('senha')); inicio(); sincronizar(); if (!Dados.eu.ass) avisar('Falta gravar a sua assinatura, em Minha conta.'); },
   async tecnico(v) { const c = { nome: v('nome').trim(), login: v('login'), admin: $('#admin').checked }; if (v('tid')) c.id = v('tid'); if (v('senha')) c.senha = v('senha'); await Dados.salvarTec(c); avisar('Técnico salvo.'); tecnicos(); },
+  async nome(v) { await Dados.salvarTec({ id: Dados.eu.id, nome: v('nome').trim() }); perfil(); avisar('Nome salvo.'); },
   async senha(v) { await Dados.salvarTec({ id: Dados.eu.id, senha: v('senha') }); $('#senha').value = ''; avisar('Senha alterada.'); },
 };
 
@@ -65,6 +69,7 @@ async function modelos() {
   mostrar('modelos', volta + '<h1>Escolha o modelo</h1>', Object.entries(MODELOS).map(([k, M]) => `<button class="mod" data-a="criar" data-id="${k}"><span class="folha"><canvas data-m="${k}"></canvas></span><span><b>${esc(M.nome)}</b><span class="fraco">${esc(M.sub)}</span></span></button>`).join(''));
   for (const c of document.querySelectorAll('.mod canvas')) { const t = await gerarTelas({ modelo: c.dataset.m, d: {} }, .8); if (!c.isConnected) return; c.width = t[0].width; c.height = t[0].height; c.getContext('2d').drawImage(t[0], 0, 0); }
 }
+acoes.recarregar = () => location.reload();
 acoes.modelos = modelos;
 acoes.criar = async b => { const r = { id: novoId(), modelo: b.dataset.id, tec: Dados.eu.id, tecNome: Dados.eu.nome, status: 'aberto', d: { data: hoje(), localServ: '0' } }; await Dados.salvar(r); aba = 0; mostrarFalta = false; abrir(r); };
 acoes.abrir = b => { const r = Loja.pega('rel:' + b.dataset.id); aba = 0; mostrarFalta = false; rel = r; r.status === 'final' ? conferir() : abrir(r); };
@@ -201,7 +206,7 @@ acoes.apagar = async () => { if (!await perguntar('Apagar este relatório?', 'El
 /* ---------- conta e técnicos ---------- */
 function perfil() {
   mostrar('perfil', volta + '<h1>Minha conta</h1>', `<h2>${esc(Dados.eu.nome)}</h2><p class="fraco">Login ${esc(Dados.eu.login)}${Dados.eu.admin ? ' · administrador' : ''}</p><div class="cx"><b>Minha assinatura</b><p class="fraco">Entra sozinha nos relatórios que você finalizar.</p><button class="ass" data-a="minhaAss" style="margin:0">${svgAss(Dados.eu.ass) || 'Toque para gravar sua assinatura'}</button></div>
-  <form class="cx" data-f="senha"><label>Nova senha (mínimo 6 caracteres)<input id="senha" type="password" minlength="6" required autocomplete="new-password"></label><button class="b o" style="margin:0">Trocar senha</button></form>${!window.claude?.use && window.isSecureContext && !matchMedia('(display-mode:standalone)').matches ? '<div class="cx"><b>Instalar no celular</b><p class="fraco" style="margin:4px 0 0">iPhone: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Android: no Chrome, abra o menu e toque em Instalar app.</p></div>' : ''}<button class="b o" data-a="inicio">Ir para os relatórios</button><button class="b p" data-a="sair">Sair</button>${rodModo()}`);
+  ${Dados.eu.admin ? `<form class="cx" data-f="nome"><label>Nome que sai no relatório<input id="nome" required value="${esc(Dados.eu.nome)}"></label><button class="b o" style="margin:0">Salvar nome</button></form>` : ''}<form class="cx" data-f="senha"><label>Nova senha (mínimo 6 caracteres)<input id="senha" type="password" minlength="6" required autocomplete="new-password"></label><button class="b o" style="margin:0">Trocar senha</button></form>${!window.claude?.use && window.isSecureContext && !matchMedia('(display-mode:standalone)').matches ? '<div class="cx"><b>Instalar no celular</b><p class="fraco" style="margin:4px 0 0">iPhone: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Android: no Chrome, abra o menu e toque em Instalar app.</p></div>' : ''}<button class="b o" data-a="inicio">Ir para os relatórios</button><button class="b p" data-a="sair">Sair</button>${rodModo()}`);
 }
 Object.assign(acoes, { perfil, inicio: () => { inicio(); sincronizar(); }, tecnicos });
 acoes.sair = async () => { await Dados.sincronizar(); const n = Loja.lista('rel:').filter(r => r.sujo).length; if (n && Dados.modo !== 'local' && !await perguntar('Há relatórios não enviados', `${n} ainda estão só neste aparelho. Eles são enviados quando você entrar de novo.`, 'Sair mesmo assim')) return; await Dados.sair(); entrada(); };
