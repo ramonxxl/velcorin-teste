@@ -1,0 +1,286 @@
+/* Definição dos formulários. Para incluir um modelo novo, acrescente outro objeto em MODELOS.
+   L(num, texto local, texto inglês, {opções}) = uma linha do checklist.
+   c2 / c3 = conteúdo das colunas "realizado" e "não realizado":
+     x  caixa de marcar            -   traço (sem campo)
+     ok / nok  caixa com rótulo    new número novo (ref:'old' = número antigo)
+     v:un  valor medido + unidade  mm  mínimo e máximo
+     m  valor medido livre         d   traço que aceita marcação     lance:a,b  quantidades
+   note = texto impresso em observações; lim = faixa aceitável (só para o aviso no app)
+   Marcação de texto: **negrito**  //itálico//  __sublinhado__  □ caixa pequena */
+const L = (n, a, b, o = {}) => ({ n, a, b, ref: '-', c2: 'x', c3: 'x', note: '', ...o });
+const S = (n, t, rows) => ({ n, t, rows });
+const NO = "Nº.:|No.:";
+
+const MODELOS = {
+  dttouch: {
+    nome: 'Velcorin DT Touch', sub: 'Protocolo do Serviço · Rev06', curto: 'DT Touch',
+    unidades: ['3 Touch', '6 Touch', '13 Touch', '18 Touch', '30 Touch', '50 Touch', '75 Touch'],
+    cor: '#8dc873', x: [58, 75, 316, 357, 398, 433, 567], forma: 'pt', nativo: 'pt',
+    titulo: ['Protocolo do Serviço / Service Report', 'Velcorin® DT Touch'], corTitulo2: '#c8323c',
+    logo: [['lanxess', 63, 4, 83]],
+    local: [['Serviço no local do cliente', 'Service at customer site'], ['Serviço na oficina', 'Service at site of service partner']],
+    info: [['cliente', 'Cliente: / Customer:'], ['modelo', 'Unidade, Modelo: / Unit, model'], ['lugar', 'Localidade: / Location:'], ['serie', 'Nº de serie: / Serial No.:']],
+    info2: ['Data: / Date:', 'Nome do Técnico: /|Name service techn.:', 'Nº de pedido: / Order No.:'],
+    escopo: 'Trabalhos realizados, Descrição|Service-works, Scope',
+    colunas: ['Valor de|referencia:|Reference Value:', 'realizado:|carried-out:', 'Não Realizado:|not carried-out:'],
+    obsTit: 'Observações:|Notes:', serieTit: 'Nº de serie da Unidade:|Unit Serial No.:',
+    old: 'Nº|antigo:|old no.:', novo: 'Nº novo:|new no.:', ok: ['ok', 'não|ok !'],
+    rodape: { e: 'Original: Auftraggeber / Kopien: 1x Auftragnehmer|Origin   : Customer     / Copies: 1x Contractor', c: 'Relatório mnutenção Portugues  Service-SWUpdate-Reports_VDTMotion_VDTTouch_VDT_Burdom_PRT-ENG_Rev06_240624|Confidentiality: Public', d: 'Date:03.05.2023' },
+    paginas: [
+      { tit: 'Mantenimiento / Maintenance', capa: 1, rh: 19.2, vazias: 2, secoes: [
+        S('1', 'Geral / General', [
+          L('1.1', 'Modificações técnicas executadas pelo cliente?', 'Technical modifications executed by customer?', { sim: 1, note: "Se SIM, qual? (apontar nas 'Observações')|If 'YES' - which? (remark under 'notes')" }),
+          L('1.2', 'Guardar os dados do arquivo do cliente no pendrive do cliente!', 'Save data of customer -archive on customer-USB stick!'),
+          L('1.3', "Verificar se os dados da máquina estão completos, 'Display LANXESS'", "Check machine data for completeness, 'LANXESS-screen'"),
+          L('1.4', 'Contador de batimentos - número', 'Stroke counter - number', { c2: 'v:', c3: '-', note: "TPC-'Configuração - Valores do processo - linha 66'|TPC-'Setup-process values-row 66'" }),
+          L('1.5', 'Caudalimetro F1, Krohne - Nº de série', 'Flow meter F1, brand Krohne - serial no.', { c2: '-', c3: '-', note: NO }),
+          L('1.6', 'Instalação, tubo de bebida suportado separadamente, sem stress, acessibilidade, ...', 'Installation unit, beverage pipe supported separatly, stress less, accessibility, ...', { c2: 'ok', c3: 'nok', note: "Em caso de 'não ok' ver as observações|if 'not ok' see notes !" }),
+          L('1.7', 'Tensão de alimentação, unidade de dosagem (230V/110V)', 'supply voltage, dosing unit (230V/110V)', { dir: 'Electrical', ref: '230  V', c2: '-', c3: '-' }),
+          L('1.8', 'TPC - Nº de serie.', 'TPC - Serial no.', { c2: '-', c3: '-', note: NO }),
+          L('1.9', 'Substituição da pilha do TPC', 'Battery exchange on TPC', { ref: '3,1-3,3 V', note: 'Definir data e hora após a substituição!|Set date and time after exchange!' }),
+          L('1.10', 'TPC - Versão do Software', 'TPC - Software version', { c2: '-', c3: '-' }),
+          L('1.11', 'TPC - Cartão SD, número e data', 'TPC - SD-Card, number and date', { c2: '-', c3: '-' }),
+          L('1.12', 'PCON Nº de serie', 'PCON electrical circuit board no.', { ref: 'old', c2: 'new', c3: '-' }),
+          L('1.13', 'PMS Nº de serie', 'PMS electrical circuit board no.', { ref: 'old', c2: 'new', c3: '-' }),
+          L('1.14', 'PMS Versão do Software', 'PMS electrical circuit board software version', { c2: '-', c3: '-' }),
+          L('1.15', 'CON / CONIFC Nº de serie', 'CON / CONIFC electrical circuit board no.', { ref: 'old', c2: 'new', c3: '-' }),
+          L('1.16', 'IFC Nº de serie', 'IFC electrical circuit board no.', { ref: 'old', c2: 'new', c3: '-' }),
+        ]),
+        S('2', 'Unidade de dosagem - cabeça da bomba / Metering pump - pump head', [
+          L('2.1', 'Substituição do óleo realizado, nível de óleo correto', 'Oil exchange carried out, Oil level ok', { note: 'Mobil SHC Cibus 32' }),
+          L('2.2', 'Limitador do curso instalado, nos modelos VDT 6/13/18/30/50Touch', 'Stroke-length limitation installed, on model VDT6/13/18/30/50Touch'),
+          L('2.3', 'Verificar a configuração do comprimento do curso', 'Check stroke-length adjustment device'),
+          L('2.4', 'Substituição das juntas da purga do óleo e o parafuso de drenagem, se necessário', 'Exchange seal rings oil vent-screw and event. drain-screw pumphead'),
+          L('2.5', 'Verificar vedação do diafragma do parafuso de drenagem do óleo com papel indicador', 'Check tightness of diaphragm on oil-bleeding screw with test strip'),
+          L('2.6', 'Verificar vedação do circuito de desgaseificação, bola azul instalada', 'Check pressure-release on tightness, blue ball installed'),
+          L('2.7', 'Teste de pressão. Alivio de pressão do injetor', 'Pressure-test nozzle-pressure release', { note: 'Pressão admissível: máx. 3 bar|Acceptable pressure: max. 3 bar' }),
+          L('2.8', 'Verificação da pulverização do injetor na dosagem de 5 e 20 ml/100 l', 'Check spray-jet of Velcorin®-injection nozzle at dosing rate 5 and 20 ml/100l', { ref: '5 ml/100l|20 ml/100l', note: 'Injetor Nº:|Nozzle no.:' }),
+        ]) ] },
+      { tit: 'Manutenção / Maintenance', rh: 18.7, vazias: 2, secoes: [
+        S('3', 'Valvulas / Valves', [
+          L('3.1', 'Válvula V5, substituição, controle de vedação e operação', 'Valve V5, exchange, check tightness and function', { yn: 'Válvula manual V5 instalada', note: 'Válvula manual V5 instalada □ SIM /NÃO|Manual operat. ass. Valve V5 installed □ YES/NO' }),
+          L('3.2', 'Verificar vedação e funcionamento das válvulas V6/V7', 'Check valves V6/7, check tightness and function, lever fixed'),
+        ]),
+        S('4', 'Filtro de carvão ativado / Activated carbon filter', [
+          L('4.1', 'Filtro F2, substituição do filtro de carvão ativado, 3 capas, armario superior', 'Filter F2, Exchange activated carbon filter fleece, 3-layer, upper cabinet'),
+          L('4.2', 'Filtro F3, substituição do filtro de carvão ativado, ar comprimido (ABEK)', 'Filter F3, Exchange activated carbon filter, compressed air (ABEK)'),
+          L('4.3', 'Substituição do filtro de carvão ativado, circuito de alivio de pressão do injetor', 'Exchange activated carbon filter, nozzle release'),
+        ]),
+        S('5', 'Teste funcional de alarmes, sinais / Function check alarms, signals', [
+          L('5.1', 'Teste de lâmpada LED - vermelho/amarelo/verde/azul/branco, armário superior', 'Lamp- / LED-check - red/yellow/green/blue/white,   Signal lamp upper cabinet'),
+          L('5.2', 'Teste de lâmpada: 2 lâmpadas internas do armário superior/inferior', 'Lamp-check -  2 pcs Internal cabinet lamps Upper-/Lower cabinet'),
+          L('5.3', 'Verificação da buzina', 'Sound-check, sound generator'),
+          L('5.4', 'Interruptor de porta - 2 sensores, armário superior e inferior, alarme após 3 min', 'Door switch - two probes, upper- and lower cabinet, alarm after 3 min', { ref: '≤ 200s', note: 'O enchimento de Velcorin pára, quando as portas estão abertas!|Velcorin-filling stops, after opening of doors!' }),
+          L('5.5', 'Troca de Velcorin®-garrafa, tanque B1, sonda L1+, sinal luminoso amarelo após 2 min', 'Velcorin®-barrel exchange, tank B1, probe L1+, indicator-lamp yellow after 2 min', { ref: '≤ 135s', note: 'depois da sonda -LED|ACESO|after probe-LED ON' }),
+          L('5.6', 'Proteção contra sobreenchimento de Velcorin®, tanque B1, sonda LA1++, alarme', 'Velcorin®-overfill, tank B1, probe LA1++, alarm', { ref: '≤ 90s' }),
+          L('5.7', 'Falta de Velcorin®, bureta de medição B2, sonda LA2- -, alarme', 'Velcorin®-shortage, measuring burette B2, probe LA2- -, alarm', { ref: '≤ 15s' }),
+          L('5.8', "Pegel B2, 'configuração, valores analógicos'", "Pegel B2, 'setup, analoge values'", { c2: 'v:', c3: '-', note: 'VDT 3/6/13 Touch:            195-245|VDT 18/30/50/75 Touch:   195-220' }),
+          L('5.9', 'Velcorin®-sobreenchimento, bureta de medição B2, sonda LA2++, alarme', 'Velcorin®-overfill, measuring burette B2, probe LA2++, alarm', { ref: '≤ 90s' }),
+          L('5.10', 'Sobredosagem, dosagem no TPC:**16 ml/100l** /dosagem em P1: **20 ml/100l**, alarme', 'Overdosing, dosing rate on SLA and TPC **16 ml/100l** / DR on SLA **20 ml/100l**, alarm', { ref: '[Batimentos] f(MZ)|[stroke] f(MZ)', c2: 'v:Batimentos|strokes', span: 2, note: "TPC-'Matriz de controle de configuração-MZ, linha: 16'|TPC-'Setup-control matrix-MZ, row:16'|se a fila: 8-Verde Começar / if row: 8-Green|Start -> __Max. batimentos / Strokes   (1,5*MZ+22):__|VDT3T= __166__ #  VDT6/18T= __94__ #  VDT13/30T= __58__|#  VDT50T= __70__ #  VDT75T= __46__" }),
+          L('5.11', 'Subdosagem, dosagem no TPC: **20 ml/100l** / dosagem em P1: **16 ml/100l**, alarme', 'Underdosing, dosing rate on TPC and SLA **20 ml/100l** / DR on SLA **16 ml/100l**, alarm', { ref: '[Batimentos] f(MZ)|[stroke] f(MZ)', c2: 'v:Batimentos|strokes', note: null }),
+          L('5.12', 'Alarme de frequência de curso', 'Stroke-frequency alarm', { ref: '≤ 40s', note: '≥ 140 batimentos/min|≥ 140 stroke/min' }),
+          L('5.13', 'Caudalimetro, F1-Alarme, corrente e sinal, alarme', 'Flow meter,  F1-Alarm, net and signal, alarm', { ref: '≤ 30s', note: 'Desconectar uno de los conectores F1|Unplug one of F1-connectors' }),
+          L('5.14', 'Sinal de densidade L3+ em F1 no TPC', 'Density signal L3+ on F1 on TPC', { ref: '≤ 30s', note: "¡'Verde' quando o caudalímetro F1 está cheio!|'Green' when flow-meter F1 is filled!" }),
+        ]),
+        S('6', 'Alimentação de ar comprimido / Compressed air supply', [
+          L('6.1', 'Testes de geração de vácuo/pneumática, inspeção visual', 'Check generation of negative pressure / pneumatic, visual inspection'),
+          L('6.2', 'Verificar o valor definido no regulador de pressão FDMV1', 'Check adjusted value on pressure regulator //FDMV1//', { ref: '2-3 bar', c2: 'v:bar', c3: '-', lim: [2, 3], note: 'VDT 3/6/13 Touch:            2 bar|VDT 18/30/50/75 Touch:   3 bar' }),
+          L('6.3', 'Verificar o valor definido no regulador de pressão CV1', 'Check adjusted value on pressure regulator CV1', { ref: '-200 mbar', c2: 'v:mbar', c3: '-' }),
+          L('6.4', 'Verificação do Injetor A1', 'Check injector A1'),
+          L('6.5', 'Verificação funcional das válvulas V1, V2, V3, V4', 'Function check valves V1, V2, V3, V4'),
+        ]),
+        S('7', 'Temperaturas / Temperatures', [
+          L('7.1', 'Temperatura da cabeça da bomba, W1', 'Temperature heating system pump head, W1', { ref: '33-44°C', c2: 'v:°C', c3: '-', lim: [33, 44] }),
+          L('7.2', 'Temperatura no interior do armario, W2', 'Cabinet- internal temperature, W2', { ref: '20-35°C', c2: 'v:°C', c3: '-', lim: [20, 35] }),
+          L('7.3', 'Opção de unidade de arrefecimento. verificar a configuração da temperatura do armario', 'Option cooling unit: Check control setpoint for cabinat internal temperature', { ref: '35°C', c2: 'v:°C', c3: '-', opc: 1 }),
+        ]) ] },
+      { tit: 'Manutenção / Maintenance', rh: 18.7, secoes: [
+        S('8', 'Varios / Miscellaneous', [
+          L('8.1', 'Dose utilizada pelo cliente', 'Customer setting of dosing rate', { c2: 'v:ml/|100l' }),
+          L('8.2', 'Parafuso de bloqueio instalado no ajuste do comprimento do curso P1', 'Fixing-screw installed on dosing-pump P1 stroke-lenth-adjustment'),
+          L('8.3', 'Verificar o ventilador A2 e a resistencia interna W2', 'Function check fan A2 and internal cabinet heater W2'),
+          L('8.4', 'Verificar a lança de sucção, substituir o tubo de silicone; número e tamanho, 6/25 kg', 'Check suction lance, renew silicone tube; number and size, 6/25 kg', { c2: 'lance:6kg,25kg' }),
+          L('8.5', 'Suporte para garrafa, presente', 'Bottle holder in place'),
+          L('8.6', 'Óculos de proteção na caixa da unidade de dosagem', 'Protective googles in box of dosing unit'),
+          L('8.7', 'Tubo de mistura R1, substituição de juntas', 'Mixing tube R1, exchange gaskets'),
+          L('8.8', 'Verificar de parametros, caudalimetro F1, (Fluxo em l/h, litro-impulso, ...)', 'Parameter check, flow-meter F1, (Flow in l/h, liter-impulse, ...)', { c2: 'v:l/|impul-|sos', note: 'Litro-impulso:  VDT3T=0,05 #VDT6T=0,1 #VDT13T=0,2|#VDT18T=0,3 #VDT30T=0,5 #VDT50T=0,7 #VDT75T=1,1' }),
+          L('8.9', 'Apertar todas as conexões roscadas, principalmente as do circuito de Velcorin', 'Tighten all screws of Velcorin-guiding parts, primarily Velcorin-guiding parts'),
+          L('8.10', "Interface 'iniciar/parar enchimento' conectada", "Interface 'filler-start/-stop' connected"),
+          L('8.11', "Verificar a interface 'início da dosagem, lote, troca de garrafa, preparação, ..", "Check Interface 'Dosing Start, Batch, bottle change, readiness, ...'"),
+        ]),
+        S('9', 'Verificações após a execução do serviço / Checks after exection of service', [
+          L('9.1', 'Verificar a dosagem de 20 ml/100 l durante > 5 min com __álcool*__, mínimo 96%', 'Check dosing rate 20 ml/100l over >5 min with __alcohol*__, min. 96%', { ref: '± 1ml', c2: 'mm', c3: 'm', lim: [19, 21], dev: 1, note: 'Desviação:|Deviation:' }),
+          L('9.2', 'Verificar a dosagem de 16 ml/100 l durante > 5 min com __álcool*__, mínimo 96%', 'Check dosing rate 16 ml/100l over >5 min with __alcohol*__, min. 96%', { ref: '± 1ml', c2: 'mm', c3: 'm', lim: [15, 17], dev: 1, note: 'Desviação:|Deviation:' }),
+          L('9.3', 'Verificar a dosagem de 10 ml/100l durante >5 min com __álcool*__, min. 96', 'Check dosing rate 10 ml/100l over >5 min with __alcohol*__, min. 96%', { ref: '± 1ml', c2: 'mm', c3: 'm', lim: [9, 11], dev: 1, note: 'Desviação:|Deviation:' }),
+          L('9.4', 'Verificar em 20,0 = dosagem 20 ml/100 l com __Velcorin®__ (marcas de escala)', 'Check by setting 20,0 = dosing rate 20 ml/100l with __Velcorin®__ (tick marks)', { ref: '20ml/100l', c2: 'v:ml/|100l' }),
+          L('9.5', 'Dosagem de __Velcorin®__ do cliente', 'Costumer setting of dosing rate with __Velcorin®__', { c2: 'v:ml/|100l' }),
+          L('9.6a', '__Teste funcional com Velcorin® em água/bebida realizado__', '__Test run with Velcorin® in water/beverage executed__', { c3: '-', grupo: '9.6', note: 'min. 20-30 batimentos no Regulador P1: 20ml/100l|min. 20-30 strokes at DR: 20ml/100l' }),
+          L('9.6b', '__Teste funcional com Velcorin® em água/bebida **NÃO** realizado__', '__Test run with Velcorin® in water/beverage **NOT** executed__', { c2: '-', grupo: '9.6', note: '__Sem garantia para o serviço realizado, ver pos. 20.1!__|__No warranty for executed service, see pos. 20.1!__' }),
+          L('9.7', 'Verificar a vedação do tubo de mistura R1', 'Tightness check mixing tube R1'),
+          L('9.8', "Reiniciar o contador de manutenção em 'Expert / Manutenção'", "Reset Maintenance Counter under 'Expert / Maintenace'", { note: '17.280h / 30 Mill. batimentos - Strokes' }),
+        ]),
+        S('10', 'Verificar os autocolantes e etiquetas / Check stickers and labels', [
+          L('10.1', 'Atualizar autocolantes por ex. Hotline, segurança,...', 'Actualize stickers for ex. Hotline, safety, ...'),
+          L('10.2', 'Colar autcolante da manutenção com o mês/ano marcado', 'Fix service sticker with marked month/year'),
+        ]) ],
+        notas: { n: '11', t: 'Observações da Manutenção / Maintenance notes:', linhas: 6, fim: 'Nota: As peças standard estão incluidas de acordo com o pacote de manutenção!|Annotation: Standard wear parts according to maintenance package are included!', fim2: '*Álcool-Alcohol =  Etanol min. 96%' } },
+      { tit: 'Reparação-Modificação/ Repair-Modification', reparo: 1, rh: 18.7, secoes: [
+        S('12', 'Doseador - cabeça da bomba / Metering pump - pump head', [
+          L('12.1', 'Substituição do visor de óleo da unidade de dosagem', 'Exchange oil sight glass on hydraulic housing of dosing pump'),
+          L('12.2', 'Substituição da membrana P1 e polimento das superficies de vedação', 'Exchange diaphragm of dosing pump P1 and sealing surfaces lapped'),
+          L('12.3', 'Substituição do injetor Velcorin®', 'Exchange Velcorin®-injection nozzle', { ref: 'old', c2: 'new', c3: 'd' }),
+          L('12.4', 'Verificar o jato de spray do injetor nas dosagens de 5 e 20 ml/100 l', 'Check spray-jet of Velcorin®-injection nozzle at dosing rate 5 and 20 ml/100l', { ref: '5 ml/100l|20 ml/100l' }),
+          L('12.5', 'Limpeza do porta-injetor e mola, montagem da membrana de silicone', 'Cleaning of nozzle holder and spring, install silicone diaphragm'),
+          L('12.6', 'Substituição da cabeça da bomba', 'Exchange pump head', { ref: 'old', c2: 'new', c3: 'd' }),
+        ]),
+        S('13', 'Válvulas / Valves', [
+          L('13.1', 'Substituição da válvula de fugas', 'Exchange leackage valve'),
+          L('13.2', 'Substituição da válvula de pressão', 'Exchange pressure valve'),
+          L('13.3', 'Substituição da válvula de sucção', 'Exchange suction valve'),
+        ]),
+        S('14', 'Varios / Miscellaneous', [
+          L('14.1', 'Substituição do ventilador interno, A2', 'Exchange interior fan, A2'),
+          L('14.2', 'Substituição da resistencia da cabeça da bomba, W1', 'Exchange pump-head heater, W1'),
+          L('14.3', 'Substituição da resistencia interna, W2', 'Exchange interior heater, W2'),
+          L('14.4', 'Substituição da lâmpada indicadora de estado, armario superior', 'Exchange signal lamp, upper cabinet'),
+          L('14.5', 'Substituição das lâmpadas do armario, superior/inferior - armario superior', 'Exchange internal cabinet lamps,   up / down - upper cabinet'),
+        ]) ],
+        notas: { n: '15', t: 'Observações da reparação / Repair notes:', linhas: 14 } },
+    ],
+    final: {
+      tit: 'Peças de substituição e de desgaste, assinaturas / Spare- and Wear Parts, Signatures', rh: 19, x: [58, 75, 316, 357, 398, 433, 570], cab: 'curto',
+      p16: { t: 'Manutenção:  Designação (gratis)|Maintenance:  Designation  //(free of charge)//', c: ['Localização:|Stock pos.:', 'Quantidade:|Quantity:', 'Unidades:|Unit:', 'Artigo Nº:|Parts No.:'],
+        r: [['Pacote de peças de substituição (1 pacote por dispositivo)', 'Set of wear parts (1 set per unit)', '[St]', '127060 0000 ASKU'], ['O-ring e junta para resitencia W1 (1 set por dispositivo)', 'O-ring and gasket for head-heater W1 (1 set per unit)', '[St]', '-'], ['Óleo hidráulico (2 litros por dispositivo)', 'Hydraulic oil (2 liter per unit)', '[l]', '100.006.00912'], ['Descarte do óleo hidráulico (2 litros por dispositivo)', 'Disposal hydraulic oil (2 liter per unit)', '[l]', ''], ['Etanol (5 litros por dispositivo)', 'Ethanol (5 liter per unit)', '[l]', '100.006.00455', 'Fornecido pelo cliente:|Supplied by customer:']], livres: 1 },
+      p17: { t: 'Reparação-Modificação:  Descrição  //(com custos )//|Repair-Modification:  Designation  //(with costs)//', livres: 10 },
+      p18: { t: 'Horas de trabalho / service time:', c: ['Quantidade:|Quantity:', 'Unidades:|Unit:', 'Motivo:|Reason:'], r: [['18.1', '__Tempo desde a entrada até à saida das instalações do cliente:__', '__Time for Registration / Sign-off at customer site :__'], ['18.2', '__Tempo da manutenção, incluindo o tempo do Teste: Pos.: 9.6a:__', '__Time for maintenance incl. Test Pos.: 9.6a:__'], ['18.3', '__Tempo de espera no cliente:__', '__Waiting time at customer site:__'], ['18.4', '__Tempo da reparação, adicionalmente:__', '__Time for repair,  additionally:__']] },
+      p19: { t: 'Entrega / Hand-over:', r: [['19.1', 'Entrega do material de enxaguamento de Velcorin®, etc. ao cliente! para descarte profissional!', 'Hand-over of Vecorin®, flushing materials, a.o. for professional disposal !', 'Sra../Sr.:|Mrs./Mr.:'], ['19.2', 'Entrega do doseador de Velcorin® pronto para funcionar!', 'Hand-over of Velcorin® dosing unit, ready to use !', 'Dña/D.:|Mrs./Mr.:']] },
+      p20: { t: 'Aprovação do serviço pelo cliente: / Service approval by customer:', aviso: ['20.1', [['Atenção:', 'Sem a realização do teste dinâmico dos pontos 9.6a+9.7, a empresa prestadora de serviços não poderá garantir', 'o correto funcionamento do doseador!'], ['Note:', 'Without execution of a test run Pos. 9.6a+9.7 on customer site the executive company will not take over any warranty', 'for the correct function of the dosing unit!']]],
+        r: [['20.2', 'Confirmação do trabalho realizado, técnico:', 'Confirmation of all executed works, Service technician:', 'tec', 'Assinatura do técnico:|Signature Technician:'], ['20.3', 'Confirmação do serviço realizado incluindo peças de substituição de acordo com a oferta, cliente:', 'Confirmation of executed maintenance-/ repair services incl. spare parts accord. quotation,  customer:', 'cli', 'Assinatura do cliente:|Signature Customer:'], ['20.4', 'Nome da pessoa de contato:', 'Customer name contact person:', 'contato'], ['20.5', 'Telefone da pessoa de contato:', 'Customer telephone no. contact person:', 'fone']] },
+    },
+  },
+
+  burdomat: {
+    nome: 'Velcorin DT / Burdomat', sub: 'Reporte de Servicio', curto: 'Burdomat',
+    unidades: [], cor: '#c4eec4', x: [30, 48, 299, 342, 388, 428, 567], forma: 'es', nativo: 'es',
+    titulo: ['Reporte de Servicio  / Service Report', 'Velcorin® DT / Burdomat'], corTitulo2: '#111',
+    logo: [['hss', 35, 7, 72], ['velcorin', 114, 20.500, 62]], logoTxt: [['Partner of LANXESS', 126, 16.500, 5.600, 'b', 'e']],
+    local: [['Servicio en el cliente', 'Service at customer site'], ['Servicio en Buseck', 'Service at Buseck site']],
+    info: [['cliente', 'Cliente/Customer:'], ['modelo', 'Modelo dos. /Unit, model:'], ['serie', 'No Serie./Serial No.:'], ['lugar', 'Lugar /Location:']],
+    info2: ['Fecha/Date:', 'Nombre del técnico . /|Name service techn.:', 'No. Orden./Order No.:'],
+    escopo: 'Alcance del servicio|Service-works, Scope',
+    colunas: ['Valor Referencia:|Reference Value:', 'Realizado|carried-out:', 'No realizado:|not carried-out:'],
+    obsTit: 'Comentarios:|Notes:', serieTit: 'No de serie equipo.:|Unit Serial No.:',
+    old: 'Ant:|old:', novo: 'Cambio:|change:', old2: 'No. Ant:|old no.:', novo2: 'Nuevo|No.:|new no.:', ok: ['ok', 'not|ok !'], custo: 'Gratis / free of charge:|con cargo / with costs:',
+    rodape: { path: 'C:\\Users\\frank\\OneDrive\\HSS Linea\\LANXESS\\Formulários Lanxess\\Formulários Burdomat e Touch\\ServiceRecord_tipodosadora_e_nserie_HSS_data_espanhol1' },
+    paginas: [
+      { tit: 'Mantenimiento / Maintenance', capa: 1, rh: 20.2, secoes: [
+        S('1', 'Generalidades/ General', [
+          L('1.1', 'Medidor de Flujo - Marca / Tipo', 'Flow meter - supplier / type', { c2: '-', c3: '-' }),
+          L('1.2', 'Medidor de Flujo- No. Serie', 'Flow meter - serial no.', { c2: '-', c3: '-', note: 'Nr.|No.' }),
+          L('1.3', 'Contador de strokes - Valor', 'Stroke counter - number', { c2: '-', c3: '-', note: 'Stand|No.:' }),
+          L('1.4', 'Instalación, tuberia de bebida con soporte separado, libre de tensión, accesibilidad, ...', 'Installation unit, beverage pipe supported separatly, stress less, accessibility, ...', { c2: 'ok', c3: 'nok', note: "En caso negativo (Expliquelo en los comentarios) !|if 'not ok' see notes !" }),
+          L('1.5', 'Número Tarjeta electrónica', 'Number electrical switch board', { ref: 'old', c2: 'new', c3: '-', note: 'No.:|No.:' }),
+          L('1.6', 'Versión de Programa (E-Prom)', 'Software version (E-Prom)', { ref: 'old', c2: 'new', c3: '-', note: 'No.:|No.:' }),
+          L('1.7', 'Número de la tarjeta MSX', 'Number MSX board', { ref: 'old', c2: 'new', c3: '-', note: 'No.:|No.:' }),
+          L('1.8', 'Número de la tarjeta de Interface', 'Number Interface board', { ref: 'old', c2: 'new', c3: '-', note: 'No.:|No.:' }),
+        ]),
+        S('2', 'Temperaturas / Temperatures', [
+          L('2.1', 'Sistema de calefacción del cabezal de la bomba', 'Heating system pump head', { ref: '35-42°C', c2: 'v:[°C]', lim: [35, 42] }),
+          L('2.2', 'Gabinete inferior', 'Lower cabinet', { ref: '20-35°C', c2: 'v:[°C]', lim: [20, 35] }),
+          L('2.3', 'Gabinte superior', 'Upper cabinet', { ref: '20-35°C', c2: 'v:[°C]', lim: [20, 35] }),
+        ]),
+        S('3', 'Dosificadora - Cabezal / Metering pump - pump head', [
+          L('3.1', 'Cambio de aceite realizado, nivel de aceite ok.', 'Oil exchange carried out, Oil level ok', { note: 'Mobil SHC Cibus 32' }),
+          L('3.2', 'Limitador de la longtud de stroke instalado, Modelos VDT6/13/18/30/50Touch', 'Stroke-length limitation installed, on model VDT6/13/18/30/50Touch'),
+          L('3.3', 'Cambio de los empaques del tornillo de purga y del tornillo de drenaje del cabezal', 'Exchange seal rings oil vent-screw and drain-screw pumphead'),
+          L('3.4', 'Verificar el ajuste del diafragma en el tornillo de purga com el papel indicador.', 'Check tightness of diaphragm on oil-bleeding screw with test strip'),
+          L('3.5', 'Verificar el ajuste de la longitud del stroke', 'Check stroke-length adjustment device'),
+          L('3.6', 'Verificar o ajuste do alivio de presión e instalar a esfera azul.', 'Check pressure-release on tightness, blue ball installed'),
+          L('3.7', 'Verificación de la presión de la boquilla de inyección.', 'Pressure-test nozzle-pressure release', { note: 'Presión aceptable  max 3 bar|Acceptable pressure  max 3 bar' }),
+          L('3.8', 'Verificar el spray de Velcorin® del inyector a una dosificación de 5 y 20 ml/100l', 'Check spray-jet of Velcorin®-injection nozzle at dosing rate 5 and 20 ml/100l', { ref: '5 ml/hl|20 ml/hl', note: 'Injector No.|Nozzle no.' }),
+        ]),
+        S('4', 'Válvulas / Valves', [
+          L('4.1', 'Verificar válvula de presión', 'Check pressure valve'),
+          L('4.2', 'Verificar válvula de succión', 'Check suction valve'),
+          L('4.3', 'Verificar el ajuste del diafragma en el tornillo de purga com el papel indicador.', 'Check tightness of diaphragm of dosing pump on bleeding valve with test strip'),
+        ]) ] },
+      { tit: 'Mantenimiento / Maintenance', rh: 20.4, secoes: [
+        S('5', 'Filtro de carbón activado / Activated carbon filter', [
+          L('5.1', 'Cambiar el filtro de carbón activado, //gabinete superior.//', 'Exchange activated carbon filter, //upper cabinet//'),
+          L('5.2', 'Cambiar el filtro de carbón activado, gabinete inferior.', 'Exchange activated carbon filter, //lower cabinet//'),
+          L('5.3', 'Cambiar el filtro de carbón activado del aire comprimido //(ABEK)//', 'Exchange activated carbon filter, //compressed air (ABEK)//'),
+          L('5.4', 'Cambiar el filtro de carbón activado, inyectora.', 'Exchange activated carbon filter, //nozzle release//'),
+        ]),
+        S('6', 'Verificación de alarmas y señales / Function check alarms, signals', [
+          L('6.1', "Lámparas- / verificación de LED's - rojo/amarillo/verde, Lámpara gabiente superior.", 'OberschrankLamp- / LED-check - red/yellow/green,   Lamp upper cabinet'),
+          L('6.2', 'Falta de Velcorin®, sensor de nivel L-, sensor de nivel L+', 'Velcorin®-shortage, level lower probe L-, level upper probe L+'),
+          L('6.3', 'Falta de Velcorin®- botella vacia, Sensor LA', 'Velcorin®-shortage bottle empty, probe LA'),
+          L('6.4', 'Verificación del sensor de nivel L++,', 'Check probe L++,'),
+          L('6.5', 'Alarma de dosificación/  Alarma de frecuencia de strokes', 'Dosing-alarm / Stroke-frequency alarm'),
+          L('6.6', 'Medidor de flujo, Alarma Q1', 'Flow meter Q1-Alarm'),
+        ]),
+        S('7', 'Suministro de aire comprimido  / Supply compressed air', [
+          L('7.1', 'Verificar generación de presión negativa/ neumática, control visual.', 'Check generation of negative pressure / pneumatic, sight control'),
+          L('7.2', 'Verificar / Ajustar la presión em el regulador.', 'Check adjusted value on pressure regulator for //old units//', { ref: 'max.1,5 bar', c2: 'v:[bar]', lim: [0, 1.5] }),
+          L('7.3', 'Verificar / Ajustar la presión em el regulador.//FDMV//', 'Check adjusted value on pressure regulator //FDMV//', { ref: 'max.4 bar', c2: 'v:[bar]', lim: [0, 4] }),
+          L('7.4', 'Verificar / Ajustar la presión em el regulador.//DMV//', 'Check adjusted value on pressure regulator //DMV//', { ref: 'max.0,8|bzw. 2 bar', c2: 'v:[bar]', lim: [0, 2] }),
+          L('7.5', 'Verifcar el funcionamiento de las válvulas V1, V2, V3.1, V3.2', 'Function check valves V1, V2, V3.1, V3.2'),
+        ]),
+        S('8', 'Miscelaneos / Miscellaneous', [
+          L('8.1', 'Controlar la dosificación com la bureta', 'Dosing rate check measuring burette', { c2: 'v:[ml/|100l]' }),
+          L('8.2', 'Cambiar empaques del tubo de mezcla', 'Mixing tube, exchange O-rings'),
+          L('8.3', 'Verificar ajuste del tubo de mezcla', 'Tightness check of mixing pipe'),
+          L('8.4', 'Verificar parámetros, Medidor de flujo F1, (Flujo em l/h, señales, ...)', 'Parameter check, flow-meter Q1, (Flow in l/h, liter-impulse, ...)', { c2: 'v:[l/|10Imp]' }),
+          L('8.5', 'Verifcar las lancetas de succión, cambiar las siliconas, en caso necesario.', 'Check suction lance, renew silicone tube; number and size, 3/25 kg', { c2: 'lance:3kg,25kg' }),
+          L('8.6', 'Interface para parada de la llenadora conectada', "Interface 'filler-stop' connected"),
+          L('8.7', 'Verificar la interfase para parada de la llenadora', "Check Interface 'filler-stop'"),
+          L('8.8', 'Verificar el funcionamiento de los ventiladores em gabinetes superior e inferior. Schrank', 'Function check fans lower-/upper cabinet'),
+          L('8.9', 'Verifcar el ajuste del medidor de flujo, p.e. condición del difragma, contcto -litros', 'Function check flow-meter on tightness, i.a. condition diaphragm, liter-contact, ...'),
+          L('8.10', 'Verificar el botón de parada de emergencia.', 'Function check emergency-stop button'),
+          L('8.11', 'Ajustar todos los tornillos', 'Tighten all screws'),
+        ]) ] },
+      { tit: 'Mantenimiento / Maintenance', rh: 20.4, secoes: [
+        S('9', 'Verificación de la dosificación y finalización del servicio', [
+          L('9.1', 'Verficación de la dosificación a 20 ml/100l por >5 min con Etanol o Velcorin', 'Check dosing rate 20 ml/100l over >5 min with Ethanol or Velcorin', { c2: 'v:Strokes|Strokes' }),
+          L('9.2', 'Verficación de la dosificación a 16 ml/100l por >5 min con Etanol o Velcorin', 'Check dosing rate 16 ml/100l over >5 min with Ethanol or Velcorin', { c2: 'v:Strokes|Strokes' }),
+          L('9.3', 'Verficación de la dosificación a 10 ml/100l por >5 min con Etanol o Velcorin', 'Check dosing rate 10 ml/100l over >5 min with Ethanol or Velcorin', { c2: 'v:Strokes|Strokes' }),
+          L('9.4', 'Verificar a  20,0 = Dosificación 20 ml/100l com Velcorin® (marcas)', 'Check by setting 20,0 = dosing rate 20 ml/100l with Velcorin® (tick marks)', { ref: '20ml/hl' }),
+        ]),
+        S('10', 'Verificar stickers y etiquetas/ Check stickers and labels', [
+          L('10.1', 'Verificar stickers y alertas de seguridad, por ejemplo Hotline, etc', 'Actualize stickers for ex. Hotline, safety, ...'),
+          L('10.2', 'Colocar el sticker de servicio con la marca de mes / año', 'Fix service sticker with marked month/year'),
+        ]) ],
+        notas: { n: '11', t: 'Notas del Mantenimiento / Maintenance notes:', linhas: 8, fim: 'Notas: Repuestos estándar de acuerdo con el paquete de mantenimiento están incluidos||Annotation: Standard wear parts according to maintenance package are included!' } },
+      { tit: 'Reparaciones - Modificaciones / Repair-Modification', reparo: 1, rh: 20.4, secoes: [
+        S('12', 'Dosificadora- Cabezal  / Metering pump - pump head', [
+          L('12.1', 'Cambio del diafragma de la dosificadora y los empaques', 'Exchange diaphragm of dosing pump and sealing surfaces lapped'),
+          L('12.2', 'Cambio del inyector de Velcorin®', 'Exchange Velcorin®-injection nozzle', { ref: 'old', c2: 'new', alt: 1 }),
+          L('12.3', 'Verifcar el spray de Velcorin®-inyector con 5 y 20 ml/100l', 'Check spray-jet of Velcorin®-injection nozzle at dosing rate 5 and 20 ml/100l', { ref: '5 ml/100l|20 ml/100l' }),
+          L('12.4', 'Limpieza del inyector y resorte, instalación del diafragma de silicona', 'Cleaning of nozzle holder and spring, install silicone diaphragm'),
+          L('12.5', 'Cambio del cabezal de la dosificadora.', 'Exchange pump head', { ref: 'old', c2: 'new', alt: 1 }),
+        ]),
+        S('13', 'Válvulas / Valves', [
+          L('13.1', 'Cambio de válvula de aceite.', 'Exchange leackage valve'),
+          L('13.2', 'Cambio de válvula de presión', 'Exchange pressure valve'),
+          L('13.3', 'Cambio de válvula de succión', 'Exchange suction valve'),
+        ]),
+        S('14', 'Miscelaneos / Miscellaneous', [
+          L('14.1', 'Cambio del ventilador inerior, A2', 'Exchange interior fan, A2'),
+          L('14.2', 'Austausch Innenraumheizung, W2', 'Exchange interior heater, W2'),
+          L('14.3', 'Verificación del ajuste del tubo de mezcla', 'Tightness check of mixing pipe'),
+          L('14.4', 'Cambiar la lámpaqra de la luz interior', 'Exchange interior lighting'),
+        ]) ],
+        notas: { n: '15', t: 'Notas y detalles de la reparación / Repair notes:', linhas: 14 } },
+    ],
+    final: {
+      tit: 'Repuestos y partes cambiadas, firmas / Spare- and Wear Parts, Signatures', rh: 20.4, x: [30, 48, 299, 342, 388, 428, 567], cab: 'alto',
+      p16: { t: 'Mantenimiento: nombre de piezas / Maintenance: Parts name|                            //(kostenfrei / free of charge)//', c: ['No. stock|Stock pos.:', 'Cantidad /|Quantity', 'Unidad|/ Unit', 'No. Articulo./|Parts No.'],
+        r: [['Set de partes de cambio (1 kit por equipo)', 'Set of wear parts (1 set per unit)', '[St]', '?'], ['Aceite  (2 Litros por equipo)', 'Hydraulic oil (2 liter per unit)', '[l]', '100.006.00912'], ['Disposición del aceite cambiado (2 Litros por equipo)', 'Disposal hydraulic oil (2 liter per unit)', '[l]', ''], ['Etanol (3 Litros por equipo)', 'Ethanol (3 liter per unit)', '[l]', '100.006.00455', 'Suministrado por el cliente:|Supplied by customer:'], ['Empaques del tubo de mezcla', 'Mixing tube, gaskets', '[St]', '?'], ['O-Ring 85 x 3', 'Sealring 85 x 3', 'ST', '100.000.07817']], livres: 2 },
+      p17: { t: 'Reparación/Modificación: nombre de piezas / Repair-Modification: Parts|name        (a ser cobradas / with costs)', livres: 9 },
+      p18: { t: 'Costo de tiempo de servicio / service time with costs:', c: ['Cantidad/|Quantity', 'Unidad|/ Unit', 'Motivo/|Reason'], r: [['18.1', 'Tiempo de espera:', 'Waiting time:'], ['18.2', 'Tiempo de trabajo efectivo:', 'Used time for repair:']] },
+      p19: { t: 'Entrega / Hand-over:', r: [['19.1', 'Entrega del Velcorin®, material de lavado, para disposción correcta !', 'Hand-over of Vecorin®, flushing materials, a.o. for professional disposal !', 'Señores:|Mrs./Mr.:'], ['19.2', 'Entrega del Velcorin® Dosificadora, lista para uso !', 'Hand-over of Velcorin® dosing unit, ready to use !', 'Señores:|Mrs./Mr.:']] },
+      p20: { t: 'Aprobación del servicio por parte del cliente / Service approval by customer:',
+        r: [['20.1', 'Confirmación del mantenimiento realizado, cliente:', 'Confirmation of executed maintenance, customer:', 'cli', 'Firma del cliente|Signature Customer', 'custo'], ['20.2', 'Confirmación del servicio de reparación realizado, incluyendo repuestos y costos, cliente', 'Confirmation of executed repair including spare parts with costs, customer', 'cli', 'Firma del cliente|Signature Customer'], ['20.3', 'Confirmación de todo el trabajo ejecutado, técnico', 'Confirmation of all executed works, Service technician', 'tec', 'Firma del técnico|Signature Technician'], ['20.4.1', 'Persona de contacto por parte del cliente/', 'Customer name contact person', 'contato'], ['20.4.2', 'Número de teléfono de persona de contacto por parte del cliente/', 'Customer telephone no. contact person', 'fone']] },
+    },
+  },
+};
